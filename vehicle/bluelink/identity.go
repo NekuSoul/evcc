@@ -9,12 +9,12 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"uuid"
 
 	"github.com/evcc-io/evcc/api"
 	"github.com/evcc-io/evcc/util"
 	"github.com/evcc-io/evcc/util/oauth"
 	"github.com/evcc-io/evcc/util/request"
-	"github.com/google/uuid"
 	"github.com/samber/lo"
 	"golang.org/x/oauth2"
 )
@@ -45,7 +45,7 @@ type Config struct {
 	TokenURL          string
 	UseBasicAuth      bool
 	// CCI is set for brands affected by the IDPConnect WAF block on the legacy
-	// authorize endpoint (EU Kia/Hyundai), nil for Genesis EU and Hyundai AU
+	// authorize endpoint (EU Kia/Hyundai/Genesis), nil for Hyundai AU
 	CCI *CCIConfig
 }
 
@@ -79,11 +79,11 @@ func (v *Identity) getDeviceID() (string, error) {
 		return "", err
 	}
 
-	uuid := uuid.NewString()
+	id := uuid.New().String()
 	data := map[string]any{
 		"pushRegId": lo.RandomString(64, []rune("0123456789ABCDEF")),
 		"pushType":  v.config.PushType,
-		"uuid":      uuid,
+		"uuid":      id,
 	}
 
 	headers := map[string]string{
@@ -184,8 +184,8 @@ func (v *Identity) Login(user, password, language, brand string) error {
 		err = errors.New("no access token")
 	}
 
-	// CCI-capable brands (EU Kia/Hyundai) additionally accept the account
-	// password, as generating a legacy refresh_token is WAF-blocked
+	// CCI-capable brands (EU Kia/Hyundai/Genesis) additionally accept the
+	// account password, as generating a legacy refresh_token is WAF-blocked
 	if err != nil && v.config.CCI != nil {
 		refresher = v.refreshCCI
 		token, err = v.loginCCI(password)
@@ -195,7 +195,7 @@ func (v *Identity) Login(user, password, language, brand string) error {
 		return fmt.Errorf("login failed: %w", err)
 	}
 
-	v.TokenSource = oauth.RefreshTokenSource(token, refresher)
+	v.TokenSource = oauth.RefreshTokenSource(v.log, token, refresher)
 
 	v.deviceID, err = v.getDeviceID()
 	if err != nil {

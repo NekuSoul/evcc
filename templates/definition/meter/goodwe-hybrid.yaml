@@ -2,8 +2,10 @@ template: goodwe-hybrid
 products:
   - brand: GoodWe
     description:
-      generic: ET/EH/BH/BT Hybrid Inverter
+      generic: ET/EH/BH/BT/ESA Hybrid Inverter
 capabilities: ["battery-control", "curtail"]
+discovery:
+  mac: ["F0C1CE"]
 params:
   - name: usage
     choice: ["grid", "pv", "battery"]

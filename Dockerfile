@@ -1,16 +1,13 @@
 
 # STEP 1 build ui
-FROM --platform=$BUILDPLATFORM node:26-alpine AS node
+FROM --platform=$BUILDPLATFORM ghcr.io/voidzero-dev/vite-plus:1.0.0@sha256:8d788678fb9783ba8994c4fe5652af3316bfc414f7ef6ead0136932ee6075b8b AS node
 
-RUN apk update && apk add --no-cache make curl bash && curl -fsSL https://vite.plus | bash
-
-# the installer only wires vp into interactive shell rc files, which RUN steps don't source
-ENV PATH="/root/.vite-plus/bin:${PATH}"
+USER root
 
 WORKDIR /build
 
 # install node tools
-COPY package*.json ./
+COPY .node-version package*.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 
 # build ui
@@ -25,7 +22,7 @@ RUN make ui
 
 
 # STEP 2 build executable binary
-FROM --platform=$BUILDPLATFORM golang:1.26.3-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.1-alpine AS builder
 
 # Install git + SSL ca certificates.
 # Git is required for fetching the dependencies.

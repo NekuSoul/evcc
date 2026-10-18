@@ -33,7 +33,7 @@
     },
     "combined": "Combinéiert",
     "config": {
-      "buffer": "D'Energie vun der Batterie soll iwwert dem {soc} benotzt ginn, fir d'Opluedpunkten z'ënnerstëtzen, an verzögert d'Ofschalten am Solarmodus. Fänkt automatesch un mam Solaroplueden {start}.",
+      "buffer": "D'Energie vun der Batterie soll iwwert dem {soc} benotzt ginn, fir d'Opluedpunkten z'ënnerstëtzen, an verzögert d'Ofschalten am Samrt Modus. Fänkt automatesch un mam Solaroplueden {start}.",
       "bufferNone": "D'Energie vun der Batterie gëtt net fir d'Opluedpunkte benotzt. Setzt e Wäert ënner {soc} fir d'Ënnerstëtzung z'erméiglechen.",
       "bufferStart": {
         "above": "esoubal d'Batterie iwwer {soc} ass",
@@ -63,28 +63,8 @@
     }
   },
   "batterySettings": {
-    "batteryLevel": "Luedstand vun der Batterie",
-    "bufferStart": {
-      "above": "wann iwwer {soc}.",
-      "full": "wann op {soc}.",
-      "never": "nëmme mat genuch Iwwerschoss."
-    },
-    "capacity": "{energy} vun {total}",
-    "control": "Batterie steieren",
-    "discharge": "D'Entlueden am schnelle Modus a geplangte Lueden verhënneren.",
-    "disclaimerHint": "Notiz:",
-    "disclaimerText": "Dës Astellunge beaflossen nëmmen de Solarmodus. D'Luedeverhalen gëtt deementspriechend ugepasst.",
     "gridChargeTab": "Vum Netz oplueden",
-    "legendBottomName": "Prioritéit fir d'Oplueden vun der Hausbatterie",
-    "legendBottomSubline": "bis {soc} erreecht sinn.",
-    "legendMiddleName": "Prioritéit fir d'Oplueden vum Gefier",
-    "legendMiddleSubline": "wann d'Hausbatterie iwwer {soc} ass.",
-    "legendTopAutostart": "Automatesch starten",
-    "legendTopName": "Batterie-ënnerstëtzt Opluede vum Gefier",
-    "legendTopSubline": "wann d'Hausbatterie iwwer {soc} ass.",
-    "legendTopSublineAbove": "wann iwwert {soc}",
-    "legendTopSublineDisabled": "ass {soc}.",
-    "legendTopSublineDisabledState": "desaktivéiert",
+    "gridDischargeTab": "Netzentladung",
     "modalTitle": "Hausbatterie",
     "noBattery": "Keng Batterien konfiguréiert.",
     "usageTab": "Batterieverbrauch"
@@ -188,6 +168,15 @@
       "label": "Wärung",
       "title": "Wärung"
     },
+    "curtailer": {
+      "description": "Apparat, deen op Ufro vum Netzbetreiber (§ 9 EEG) d'Aspeisung limitéiert. Vill Solarinvertere ënnerstëtzen dëst direkt iwwer hir Solarmeter-Konfiguratioun. Eng separat Konfiguratioun ass nëmme fir e puer Hiersteller oder Multi-Inverter-Systemer néideg.",
+      "generic": "Generesch Integratiounen",
+      "specific": "Spezifesch Integratiounen",
+      "template": "Hiersteller",
+      "title": "Limitatioun",
+      "titleAdd": "Aspeisebegrenzung derbäi fügen",
+      "titleEdit": "Aspeisebegrenzung beaarbechten"
+    },
     "deviceValue": {
       "activeClients": "Aktiv Clienten",
       "amount": "Unzahl",
@@ -201,7 +190,7 @@
       "chargeStatusC": "luet op",
       "chargeStatusE": "keng Leeschtung",
       "chargeStatusF": "Feeler",
-      "chargedEnergy": "Opgelueden",
+      "chargedEnergy": "Opgelueden (Sessioun)",
       "co2": "Netz CO₂",
       "configured": "Konfiguréiert",
       "connected": "Verbonnen",
@@ -212,13 +201,14 @@
       "currentRange": "Stroum",
       "curtailLimit": "Begrenzung fir anzespeisen",
       "curtailable": "Ofregelbar",
-      "curtailed": "Einspeisung limitéiert",
+      "curtailed": "Aspeisungs-Limitt",
       "detected": "Erkannt",
       "dimLimit": "Benotzungslimit",
       "dimmed": "Verbrauch limitéiert",
       "enabled": "Ageschalt",
       "energy": "Energie",
       "events": "Evenementer",
+      "exportLimit": "Limitt vum Netz-Export",
       "feedinPrice": "Präis fir anzespeisen",
       "forecast": "Previsioun",
       "gridPrice": "Netz Präis",
@@ -249,6 +239,31 @@
       "temp": "Temperatur",
       "topic": "Sujet",
       "url": "URL",
+      "usage": {
+        "aux": {
+          "energy": "Verbraucht",
+          "returnEnergy": "Produzéiert"
+        },
+        "battery": {
+          "energy": "Entlueden",
+          "returnEnergy": "Gelueden"
+        },
+        "charge": {
+          "energy": "Gelueden",
+          "returnEnergy": "Entlueden"
+        },
+        "consumer": {
+          "energy": "Verbraucht",
+          "returnEnergy": "Productioun"
+        },
+        "grid": {
+          "energy": "Importéiert",
+          "returnEnergy": "Exportéiert"
+        },
+        "pv": {
+          "energy": "Produzéiert"
+        }
+      },
       "vehicleLimitSoc": "Luedlimit",
       "yes": "jo"
     },
@@ -306,6 +321,7 @@
     "form": {
       "danger": "Oppassen",
       "deprecated": "obsolet",
+      "durationUnit": "Zäiteenheet fir {label}",
       "example": "Beispill",
       "optional": "optionell"
     },
@@ -318,17 +334,22 @@
       "change": "Änneren",
       "clear": "Läschen",
       "close": "Zoumaachen",
+      "confirmDisable": "Dëst Gerät deaktivéieren? Et gëtt nom nächsten Neistart ignoréiert.",
+      "confirmEnable": "Dëst Gerät erëm aktivéieren?",
       "confirmSave": "Et ginn net gespäichert Ännerungen. Elo späicheren?",
       "copied": "Kopéiert!",
       "copy": "Kopéieren",
       "customHelp": "Erstell ee benotzerdefinéiert Gerät mam evcc-Plugin-System.",
       "customOption": "Benotzerdefinéiert Gerät",
       "delete": "Läschen",
+      "disable": "Desaktivéieren",
+      "disabled": "desaktivéiert",
       "dismiss": "Ignoréieren",
       "docsLink": "D'Dokumentatioun kucken.",
       "dragHandle": "Verréckelen",
       "dragItem": "Verréckelbar: {title}",
       "dragList": "Sortéirbar Lëscht",
+      "enable": "Aktivéieren",
       "error": "Feeler",
       "experimental": "Experimentell",
       "forceSave": "Trotzdem späicheren",
@@ -336,6 +357,7 @@
       "hideAdvancedSettings": "Fortgeschratten Astellunge verstoppen",
       "invalidFileSelected": "Ongülteg Datei ausgewielt",
       "legacy": "vereelzt",
+      "moreInfo": "Méi Infos:",
       "noFileSelected": "Keng Datei ausgewielt.",
       "off": "aus",
       "on": "un",
@@ -371,12 +393,17 @@
       "customOption": "Benotzerdefinéiert Integratioun",
       "description": "Kraaftbegrenzung duerch extern Systemer (z. B. §14a EnWG, §9 EEG-Schnittstell oder e méi héichgestallt Energiemanagementsystem). Arbecht zesumme mat der Laaschtmanagement-Funktioun. D'Begrenzung vun der Solarproduktioun gëtt och fir ausgewielte Geräter ënnerstëtzt. Den tatsächleche Begrenzungswäert muss an der Konfiguratioun vun all Inverter festgeluecht ginn.",
       "download": "Eroflueden",
+      "dynamicLimits": "Dynamesch Limitten",
       "eventsRecorded": "{count} gespäichert Limitatiounen vum Netz.",
+      "exportLimit": "Limitt vum Netz-Export",
+      "exportLimitDescription": "De Batterieoptimiséierer respektéiert dës Limitte fir Solarveeloschter ze vermeiden. En aktiven Ofschalt-Signal aus enger dynamescher Limitt-Integratioun huet Prioritéit.",
+      "exportLimitHint": "Statesche Einspeise-Limitt um Netzuschlosspunkt.",
       "generic": "Generesch Integratiounen",
       "integrations": "Integratiounen",
       "lastEvent": "Méi rezent {timeAgo}.",
       "noEvents": "Nach keng Evenementer opgezeechent.",
       "recordedEvents": "Opgezeechent Evenementer",
+      "staticLimits": "Statesch Limitte",
       "template": "Integratioun",
       "title": "Äusserlech Grenz",
       "type": {
@@ -420,13 +447,6 @@
         "charging": "Wallbox",
         "heating": "Heizungsgerät"
       },
-      "chargerPower11kw": "11 kW",
-      "chargerPower11kwHelp": "Verwennt Stroum vu 6 bis 16 A.",
-      "chargerPower22kw": "22 kW",
-      "chargerPower22kwHelp": "Verwennt Stroum vu 6 bis 32 A.",
-      "chargerPowerCustom": "aneren",
-      "chargerPowerCustomHelp": "Een eegenen Stroumberäich definéieren.",
-      "chargerTypeLabel": "Luedleeschtung",
       "chargingTitle": "Verhalen",
       "circuitHelp": "Laaschtmanagement-Zouweisung, fir sécher ze goen, dass d'Leeschtung a Stroumlimitten net iwwerschratt ginn.",
       "circuitInvalid": "De Circuit existéiert net",
@@ -440,6 +460,10 @@
       "creating": {
         "charging": "Wallbox gespäichert. Opluedpunkt gëtt erstellt …",
         "heating": "Heizungsgerät gespeächert. Heizung gëtt erstellt …"
+      },
+      "currentRangeHelp": {
+        "charging": "Typesch: 6-16 A fir 11 kW, 6-32 A fir 22 kW Ladegeräter (3-Phasen).",
+        "heating": "Et hänkt vun der nennlecher Leeschtung vum Heizapparat of (kuckt d'Dateblat)."
       },
       "defaultModeHelp": {
         "charging": "Luedmodus beim Uschléisse vum Gefier.",
@@ -490,6 +514,8 @@
       "solarBehaviorLabel": "PV-Iwwerschoss",
       "solarModeCustom": "personnaliséiert",
       "solarModeMaximum": "nëmme Sonn",
+      "solarShareNote": "De Solarundeel-slider an de Benotzerastellungen ass deaktivéiert, esoulaang Wattschwellen agestallt sinn. {0} an späichert fir en z'aktivéieren.",
+      "solarShareReset": "Schwellen ewechhuelen",
       "temperatureRangeHelp": "Beräich fir d'Temperatur deen ugewise gëtt. Beaflosst net d'Steierung.",
       "temperatureRangeTitle": "Temperaturberäich",
       "thresholdDisableDelayLabel": "Verzögerung fir d'Ausschalten",
@@ -527,6 +553,7 @@
     "main": {
       "addAdditional": "Zousätzlechen Zieler derbäi fügen",
       "addConsumer": "Verbraucher derbäisetzen",
+      "addCurtailer": "Aspeisebegrenzung derbäi fügen",
       "addGrid": "Netzzieler derbäi fügen",
       "addLoadpoint": "Opluedpunkt oder Heizung derbäi fügen",
       "addPvBattery": "PV oder Batterie derbäi setzen",
@@ -627,6 +654,7 @@
         "aux": "Intelligente Verbraucher derbäi fügen",
         "battery": "Hausbatterie derbäi fügen",
         "consumer": "Reguläre Verbraucher derbäisetzen",
+        "grid": "Netzzieler derbäi fügen",
         "pv": "Sonnen-Zieler derbäi fügen"
       },
       "save": "Späicheren",
@@ -817,6 +845,8 @@
       "noClients": "Nach keng Clienten. Nach ka sech kee verbannen.",
       "password": "Passwuert",
       "passwordOnce": "Dëst Passwuert gëtt nëmmen eemol ugewisen. Scannt de QR-Code oder kopéiert en elo. E gëtt net nach eng Kéier ugewisen.",
+      "privacy": "Mat der Aktivatioun vun dëser Funktioun, akzeptéiers du eis {0}.",
+      "privacyLink": "Dateschutzerklärung",
       "qrInstall": "Installéiert d'evcc-App fir {ios} oder {android}.",
       "qrScan": "Scannt de Code mat der Kamera vun ärem Smartphone, fir Iech ze verbannen. Klickt drop, wann Dir schonns Äre Smartphone benotzt.",
       "removeClient": "Client ewechhuelen",
@@ -831,7 +861,7 @@
       "grid": "Netzuschloss",
       "integrations": "Integratiounen",
       "loadpoints": "Opluedpunkte & Heizungsgeräter",
-      "meter": "PV & Batterie",
+      "meter": "Solar & Batterie",
       "services": "Servicer",
       "system": "System",
       "vehicles": "Gefierer"
@@ -893,6 +923,8 @@
           "confirmationButton": "Zerécksetzen & Neistart",
           "confirmationText": "Dëst läscht Är ausgewielten Donnéeën permanent. Vergewëssert Iech datt Dir als éischt ee Backup erofgelueden hutt.",
           "description": "Hues du Problemer mat der Konfiguratioun a wëlls nach eng Kéier ufänken? Läsch all Daten a fänk nach eng Kéier un.",
+          "remote": "Fernzougang",
+          "remoteDescription": "Läscht d'Konfiguratioun an Zougangsdaten.",
           "sessions": "Luedvirgäng",
           "sessionsDescription": "Löscht de Verlaf vun denge Luedvirgäng.",
           "settings": "Konfiguratioun & Astellungen",
@@ -1072,7 +1104,6 @@
     },
     "sponsor": {
       "becomeSponsor": "Gitt ee Sponsor",
-      "becomeSponsorExtended": "Ënnerstëtzt eis direkt fir Stickeren ze kréien.",
       "confetti": "Prett fir de Konfetti?",
       "confettiPromise": "Du kriss Stickeren an digitale Konfetti",
       "sticker": "… oder evcc Stickeren?",
@@ -1081,9 +1112,7 @@
       "titleNoSponsor": "Ënnerstëtzt eis",
       "titleSponsor": "Du bass ee Supporter",
       "titleTrial": "Testmodus",
-      "titleVictron": "Ënnerstëtzt vu Victron Energy",
-      "trial": "Du bass am Testmodus a kanns all Funktiounen benotzen. Mir géifen eis driwwer freeën, wann s du Sponsor géifs ginn.",
-      "victron": "Du benotz evcc mat Victron Energy Hardware an hues esou Zougang zu all Funktiounen."
+      "trial": "Du bass am Testmodus a kanns all Funktiounen benotzen. Mir géifen eis driwwer freeën, wann s du Sponsor géifs ginn."
     },
     "telemetry": {
       "optIn": "Ech wëll meng Donnéeën och bäidroen.",
@@ -1092,8 +1121,10 @@
       "optInSponsorship": "Sponsoring erfuerderlech."
     },
     "version": {
-      "availableLong": "nei Versioun verfügbar",
+      "availableLong": "Upate verfügbar",
       "community": "evcc Communautéit",
+      "labelEmail": "E-Mail",
+      "labelPhone": "Telefon",
       "labelRelease": "Verëffentlechung",
       "labelVersion": "Versioun",
       "labelWebsite": "Websäit",
@@ -1112,7 +1143,7 @@
       "modalUpdateStatusStart": "Installatioun ugefaang:",
       "modalViewOnGitHub": "Op GitHub kucken",
       "openSource": "Open Source",
-      "poweredByOpenSource": "Bedriwwen vun {0}."
+      "poweredBy": "bedriwwen vun"
     }
   },
   "forecast": {
@@ -1161,9 +1192,12 @@
     }
   },
   "general": {
+    "back": "Zeréck",
     "download": "Eroflueden",
+    "error": "Feeler",
     "none": "keng",
-    "note": "Bemierkung:"
+    "note": "Bemierkung:",
+    "warning": "Warnung"
   },
   "header": {
     "about": "Iwwer",
@@ -1176,6 +1210,7 @@
     "sessions": "Opluedsessiounen"
   },
   "help": {
+    "contactButton": "Kontaktéiert eis",
     "discussionsButton": "GitHub Diskussiounen",
     "documentationButton": "Dokumentatioun",
     "issueButton": "Problem mellen",
@@ -1195,8 +1230,36 @@
     "restartDescription": "Hues du schonns probéiert d'Gerät aus- an erëm unzemaachen?",
     "secondaryActions": "Nach ëmmer keng Léisung fonnt? Hei sinn e puer weider Méiglechkeeten."
   },
+  "energy": {
+    "direction": {
+      "battery": {
+        "energy": "gelueden",
+        "returnEnergy": "entlueden"
+      },
+      "grid": {
+        "energy": "importéiert",
+        "returnEnergy": "agespeist"
+      },
+      "meter": {
+        "energy": "Energie",
+        "returnEnergy": "Energie (ëmgedréint)"
+      }
+    },
+    "group": {
+      "battery": "Batterie",
+      "consumer": "Verbrauch",
+      "forecast": "Virso",
+      "grid": "Netz",
+      "loadpoint": "Lueden & Heizen",
+      "meter": "Aner Zieler",
+      "pv": "Produktioun"
+    }
+  },
   "issue": {
     "additional": {
+      "copied": "Kopéiert!",
+      "copy": "Kopéieren",
+      "copySelected": "Auswal kopéieren",
       "description": "Füügt d'Konfiguratioun an d'Logbicher derbäi, fir datt mir de Problem séier reproduzéiere kënnen. Mir encouragéieren, esou vill wéi méiglech ze deelen. \"State\" ass normalerweis net néideg.",
       "include": "abezéien",
       "lines": "Zeilen",
@@ -1215,8 +1278,11 @@
     "additionalContext": "Zousätzleche Kontext",
     "additionalContextPlaceholder": "All zousätzlech Informatiounen, déi hëllefräich kéinte sinn...\n- Konfiguratiounsdetailer\n- Wat Dir probéiert hutt\n- Ëmfelddetailer",
     "createButtonDiscussion": "GitHub Diskussioun starten...",
+    "createButtonEmail": "Ufro per E-Mail schécken",
     "createButtonIssue": "GitHub Issue erstellen...",
     "description": "Funktionéiert Är Installatioun net wéi erwaart? Benotzt dës Säit fir Hëllef ze kréien oder Problemer ze mellen. Gitt genuch Detailer fir eis ze hëllefen de Problem ze verstoen a reproduzéieren, wärend Är Beschreiwung präzis, kloer an einfach ze verstoen ass.",
+    "downloadButton": "Debug-Informatioun eroflueden",
+    "downloadHint": "Füügt dës Datei bei Är E-Mail derbäi, wa méi Informatiounen néideg sinn.",
     "helpType": {
       "discussion": "Brauch Hëllef mat menger Installatioun",
       "discussionDescription": "Gemeinschaftsdiskussiounen liwweren Äntwerten.",
@@ -1228,6 +1294,7 @@
     "issueTitle": "Titel",
     "stepsToReproduce": "Schrëtt fir de Problem ze reproduzéieren",
     "subTitleDiscussion": "Beschreif däi Problem",
+    "subTitleEmail": "Beschreif däi Problem",
     "subTitleIssue": "Beschreif de Problem",
     "summary": {
       "confirmationButtonDiscussion": "GitHub Diskussioun starten",
@@ -1273,6 +1340,15 @@
     "title": "Authentifizéierung"
   },
   "main": {
+    "alwaysCharge": {
+      "description": "keng Ënnerbriechungen",
+      "label": "Dauerhaft lueden",
+      "labelHeating": "Dauerhaft heizen",
+      "minCurrent": "min. {current}",
+      "once": "bis zum Enn vun der Sessioun",
+      "onceTip": "Nëmme fir dës Sessioun",
+      "permanent": "bleift permanent un"
+    },
     "chargingPlan": {
       "active": "Aktiv",
       "addRepeatingPlan": "Widderhuelte Planifikatioun derbäi fügen",
@@ -1280,24 +1356,35 @@
       "goal": "Luedzil",
       "modalTitle": "Luedplanifikatioun",
       "none": "keng",
+      "once": "eemol",
       "optimization": {
         "cheapest": "am bëllegsten",
+        "cheapestDescription": "Wielt déi bëllegst Slots aus. Kann zu méi Starten a Stoppe féieren.",
+        "cleanest": "am proppersten",
+        "cleanestDescription": "Wielt déi propperst Slots aus. Kann zu méi Starts a Stops féieren.",
         "continuous": "kontinuéierlech",
+        "continuousCo2Description": "Wielt déi propperest onënnerbrach Serie vu Slots.",
+        "continuousPriceDescription": "Wielt déi bëllegst onënnerbrach Serie vu Slots aus.",
+        "disabledDescription": "Erfuerdert en dynameschen Tarif oder eng CO₂-Prognos.",
         "label": "Optimisatioun"
       },
       "planNumber": "Planifkatioun {number}",
       "precondition": {
-        "description": "Luetzäit {duration} virum Fortfuere fir Batterie-Prekonditionéierung.",
+        "description": "Verleeë e Deel vum Opluede direkt virum Depart: waarm Batterie, manner Zäit op engem héijen Opluede-Niveau.",
+        "disabledDescription": "D'Opluede fënnt bis direkt virum Depart statt.",
         "label": "Verspéit Lueden",
         "optionAll": "Alles",
-        "optionNo": "Nee"
+        "optionNo": "Nee",
+        "summary": "{precondition} virdrun",
+        "summaryAll": "direkt virum Depart"
       },
       "remove": "Ewechhuelen",
       "repeating": "widderhuelend",
       "repeatingPlans": "Widderhuelend Planifikatiounen",
       "selectAll": "All auswielen",
-      "strategyDisabledDescription": "D'Laden fänkt sou spéit wéi méiglech un, fir grad rechtzäiteg virum Depart ofzeschléissen. Mat dynamesche Netzpräisser oder engem CO₂-Tarif stinn hei nach méi Optiounen zur Verfügung.",
-      "strategySettings": "Strategie-Astellungen",
+      "strategy": {
+        "label": "Strategie"
+      },
       "time": "Zäit",
       "title": "Planifikatioun",
       "unsavedChanges": "Net gespäichert Ännerungen leie vir. Elo uwennen?",
@@ -1345,35 +1432,6 @@
       "feedIn": "Aspeisung",
       "title": "Extern Begrenzung aktiv"
     },
-    "history": {
-      "direction": {
-        "battery": {
-          "energy": "gelueden",
-          "returnEnergy": "entlueden"
-        },
-        "grid": {
-          "energy": "importéiert",
-          "returnEnergy": "agespeist"
-        },
-        "meter": {
-          "energy": "Energie",
-          "returnEnergy": "Energie (ëmgedréint)"
-        }
-      },
-      "download": "Eroflueden",
-      "empty": "Keng historesch Daten fir dësen Zäitraum.",
-      "group": {
-        "battery": "Batterie",
-        "consumer": "Verbrauch",
-        "forecast": "Virso",
-        "grid": "Netz",
-        "loadpoint": "Lueden & Heizen",
-        "meter": "Aner Zieler",
-        "pv": "Produktioun"
-      },
-      "otherConsumers": "Aneres",
-      "title": "Historique"
-    },
     "loadpoint": {
       "avgPrice": "⌀ Präis",
       "charged": "Opgelueden",
@@ -1384,6 +1442,7 @@
       "finished": "Fäerdeg um",
       "last24hEnergy": "Lescht 24h",
       "last7dEnergy": "Lescht 7 Deeg",
+      "phasesMismatch": "Méi Phasen aktiv wéi konfiguréiert. Iwwerpréift d'Phasekonfiguratioun.",
       "power": "Leeschtung",
       "price": "Käschten",
       "remaining": "Reschtzäit",
@@ -1398,7 +1457,7 @@
         "descriptionDisabled": "Wielt eng Limitt, fir et ze erlabe séier vun der Hausbatterie opzelueden.",
         "disabled": "Deaktivéiert",
         "label": "Batterie Boost",
-        "mode": "Nëmmen am PV- a Min+PV-Modus verfügbar.",
+        "mode": "Nëmmen am Smart-Modus verfügbar.",
         "once": "Boost ass dir dës Luedsessioun aktivéiert.",
         "stateActive": "Batterieboost aktiv",
         "stateBelowLimit": "Batterie ze niddereg fir de Boost",
@@ -1416,7 +1475,7 @@
         "label": "Min. Stroum"
       },
       "minTemp": {
-        "description": "Ënner {0} ginn och d'Batterie- an d'Netzstroum am Solarmodus benotzt, fir dës Temperatur z'erhalen.",
+        "description": "Ënner {0} ginn och d'Batterie- an d'Netzstroum am Smart-Modus benotzt, fir dës Temperatur z'erhalen.",
         "label": "Min. Temperatur"
       },
       "phasesConfigured": {
@@ -1430,13 +1489,33 @@
       },
       "smartCostCheap": "Bëlleg vum Reseau oplueden",
       "smartCostClean": "Grengt Luede vun Netz",
+      "solar": "Solariwwerschoss",
+      "solarShare": {
+        "charging": {
+          "description": "Mindestens {share} vun der minimaler Opluede-Leeschtung muss aus der Sonn kommen.",
+          "descriptionFull": "D'Opluede fänkt un, esoubal den Iwwerschoss déi minimal Luedeffizienz ofdeckt.",
+          "descriptionZero": "D'Opluede fänkt un, esoubal e gewëssenen Iwwerschoss disponibel ass."
+        },
+        "heating": {
+          "description": "Mindestens {share} vun der minimaler Heizleeschtung muss aus der Sonn kommen.",
+          "descriptionFull": "D'Heizung start, esoubal den Iwwerschoss déi minimal Heizleeschtung deckt.",
+          "descriptionZero": "D'Heizung start, esoubal e bëssen Iwwerschoss disponibel ass."
+        },
+        "label": "Sonnenundeel",
+        "thresholdsHint": "Leeschtungsbaséiert Opluedschwelle goufe konfiguréiert. Huel se ewech, fir dëse Controller ze benotzen.",
+        "thresholdsHintYaml": "Leeschtungsbaséiert Opluedschwelle goufe konfiguréiert. Huelt d'On-/Off-Schwelle fir dësen Opluedpunkt aus ärer evcc.yaml-Datei, fir dëse Controller ze benotzen.",
+        "thresholdsLink": "Konfiguratioun änneren"
+      },
       "title": "Astellungen {0}",
       "vehicle": "Gefier"
     },
     "mode": {
+      "boost": "Boost",
       "minpv": "Min+PV",
+      "normal": "Normal",
       "now": "Schnell",
       "off": "Aus",
+      "on": "Un",
       "pv": "PV",
       "smart": "Clever"
     },
@@ -1457,6 +1536,7 @@
       "nextPlan": "Nächst Planifikatioun",
       "notReachableInTime": "Zilzäit gëtt {overrun} spéider erreecht.",
       "onlyInPvMode": "Luedplanifikatioun ass nëmmen am PV-Modus aktiv.",
+      "onlyInSmartMode": "Den Opluedplang funktionéiert nëmmen am Smart-Modus.",
       "planDuration": "Dauer vum Oplueden",
       "planPeriodLabel": "Zäitraum",
       "planPeriodValue": "{start} bis {end}",
@@ -1504,7 +1584,7 @@
     "vehicleSettings": {
       "connectedTo": "verbonne mat {0}",
       "description": "Dës Virastellungen ginn ugewannt, wann d'Gefier sech mat enger Opluedstatioun verbënnt.",
-      "editHint": "Füügt Gefierer an {0} derbäi oder ännert se.",
+      "editHint": "Gefierer kënnen an {0} geännert ginn.",
       "keepAsIs": "Loosst et wéi et ass",
       "learnMore": "Méi gewuer ginn.",
       "limitSoc": "Standardlimitt",
@@ -1582,6 +1662,7 @@
   },
   "session": {
     "addOdometer": "Wäert derbäisetzen",
+    "addedRange": "Zousätzlech Autonomie",
     "cancel": "Ofbriechen",
     "co2": "CO₂",
     "date": "Zäitraum",
@@ -1592,11 +1673,12 @@
     "meterstop": "Last Meter Liesung",
     "odometer": "Kilometerzähler",
     "price": "Käschten",
-    "soc": "Gefier-SoC",
+    "soc": "Ladung",
     "started": "Startzeit",
     "title": "Charging Sessioun"
   },
   "sessions": {
+    "addedRange": "Autonomie",
     "avgPower": "⌀ Leeschtung",
     "avgPrice": "⌀ Präis",
     "chargeDuration": "Oplueddauer",
@@ -1622,6 +1704,7 @@
     },
     "co2": "⌀ CO₂",
     "csv": {
+      "addedrange": "Zousätzlech Distanz (km)",
       "chargedenergy": "Energie (kWh)",
       "chargeduration": "Oplueddauer",
       "co2perkwh": "CO₂/kWh",
@@ -1683,6 +1766,13 @@
     "vehicle": "Gefier"
   },
   "settings": {
+    "dateFormat": {
+      "auto": "Auto",
+      "dmy": "DD/MM/JJJJ",
+      "label": "Datumsformat",
+      "mdy": "MM/DD/JJJJ",
+      "ymd": "JJJJ-MM-DD"
+    },
     "deviceInfo": "Astellungen, déi Dir an dësem Dialog maacht, betreffen nëmmen dësen Apparat.",
     "fullscreen": {
       "enter": "Vollbild starten",
@@ -1698,6 +1788,7 @@
       "label": "Sprooch"
     },
     "loadpoints": {
+      "disabledDevice": "deaktivéiert",
       "help": "Ännert d'Reiefolleg an d'Visibilitéit fir d'UI.",
       "hide": "{title} ausblenden",
       "label": "Luedpunkte",
@@ -1741,7 +1832,7 @@
     "co2Label": "CO₂-Emissioun",
     "co2Limit": "CO₂-Grenz",
     "enable": "Grenz aktivéieren",
-    "loadpointDescription": "Aktivéiert iwwerganksméisseg Schnelloplueden am PV-Modus.",
+    "loadpointDescription": "Aktivéiert iwwerganksméisseg Schnelloplueden am Smart-Modus.",
     "modalTitle": "Smart Opluede vum Netz",
     "none": "keng",
     "priceLabel": "Energiepräis",
@@ -1751,7 +1842,8 @@
     "saved": "Gepäichert."
   },
   "smartFeedInPriority": {
-    "activeHoursLabel": "Paus-Zäit",
+    "activeHoursLabel": "Aktiv-Zäit",
+    "batteryDescription": "Entluet d'Batterie an d'Netz, wann den Aspeisetariff héich ass.",
     "description": "Ënnerbrécht d'Luede bei héije Präisser, fir der profitabler Netzaspeisung Prioritéit ze ginn.",
     "priceLabel": "Aspeisetarif",
     "priceLimit": "Aspeisegrenz",

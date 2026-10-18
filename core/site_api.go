@@ -12,7 +12,7 @@ import (
 	"github.com/evcc-io/evcc/core/keys"
 	"github.com/evcc-io/evcc/core/loadpoint"
 	"github.com/evcc-io/evcc/core/site"
-	"github.com/evcc-io/evcc/server/db/settings"
+	"github.com/evcc-io/evcc/db/settings"
 	"github.com/evcc-io/evcc/util/config"
 	"github.com/samber/lo"
 )
@@ -20,22 +20,28 @@ import (
 var _ site.API = (*Site)(nil)
 
 var (
-	ErrBatteryNotConfigured       = errors.New("battery not configured")
-	ErrBatteryControlNotAvailable = errors.New("battery control not available")
+	ErrBatteryNotConfigured             = errors.New("battery not configured")
+	ErrBatteryControlNotAvailable       = errors.New("battery control not available")
+	ErrBatteryGridDischargeNotAvailable = errors.New("battery grid discharge not available")
 )
 
-// isConfigurable checks if the meter is configurable
-func isConfigurable(ref string) bool {
-	dev, _ := config.Meters().ByName(ref)
-	_, ok := dev.(config.ConfigurableDevice[api.Meter])
-	return ok
+// filterConfigurableDevices filters references to configurable devices of the given handler
+func filterConfigurableDevices[T any](h config.Handler[T], ref []string) []string {
+	return lo.Filter(ref, func(ref string, _ int) bool {
+		dev, _ := h.ByName(ref)
+		_, ok := dev.(config.ConfigurableDevice[T])
+		return ok
+	})
 }
 
-// filterConfigurable filters configurable meters
-func filterConfigurable(ref []string) []string {
-	return lo.Filter(ref, func(ref string, _ int) bool {
-		return isConfigurable(ref)
-	})
+// filterConfigurableMeter filters configurable meters
+func filterConfigurableMeter(ref []string) []string {
+	return filterConfigurableDevices(config.Meters(), ref)
+}
+
+// filterConfigurableCurtailers filters configurable curtailment devices
+func filterConfigurableCurtailers(ref []string) []string {
+	return filterConfigurableDevices(config.Curtailers(), ref)
 }
 
 // Optimize updates the optimizer
@@ -58,6 +64,18 @@ func (site *Site) SetTitle(title string) {
 	site.Title = title
 	site.publish(keys.SiteTitle, title)
 	settings.SetString(keys.Title, title)
+}
+
+// GetCountry returns the ISO 3166-1 alpha-2 country code
+func (site *Site) GetCountry() string {
+	country, _ := settings.String(keys.Country)
+	return country
+}
+
+// SetCountry sets the ISO 3166-1 alpha-2 country code
+func (site *Site) SetCountry(country string) {
+	settings.SetString(keys.Country, country)
+	site.publish(keys.Country, country)
 }
 
 // GetGridMeterRef returns the GridMeterRef
@@ -89,7 +107,7 @@ func (site *Site) SetPVMeterRefs(ref []string) {
 	defer site.Unlock()
 
 	site.Meters.PVMetersRef = ref
-	settings.SetString(keys.PvMeters, strings.Join(filterConfigurable(ref), ","))
+	settings.SetString(keys.PvMeters, strings.Join(filterConfigurableMeter(ref), ","))
 }
 
 // GetBatteryMeterRefs returns the BatteryMeterRef
@@ -105,7 +123,7 @@ func (site *Site) SetBatteryMeterRefs(ref []string) {
 	defer site.Unlock()
 
 	site.Meters.BatteryMetersRef = ref
-	settings.SetString(keys.BatteryMeters, strings.Join(filterConfigurable(ref), ","))
+	settings.SetString(keys.BatteryMeters, strings.Join(filterConfigurableMeter(ref), ","))
 }
 
 // GetAuxMeterRefs returns the AuxMeterRef
@@ -121,7 +139,7 @@ func (site *Site) SetAuxMeterRefs(ref []string) {
 	defer site.Unlock()
 
 	site.Meters.AuxMetersRef = ref
-	settings.SetString(keys.AuxMeters, strings.Join(filterConfigurable(ref), ","))
+	settings.SetString(keys.AuxMeters, strings.Join(filterConfigurableMeter(ref), ","))
 }
 
 // GetConsumerMeterRefs returns the ConsumerMeterRef
@@ -137,7 +155,7 @@ func (site *Site) SetConsumerMeterRefs(ref []string) {
 	defer site.Unlock()
 
 	site.Meters.ConsumerMetersRef = ref
-	settings.SetString(keys.ConsumerMeters, strings.Join(filterConfigurable(ref), ","))
+	settings.SetString(keys.ConsumerMeters, strings.Join(filterConfigurableMeter(ref), ","))
 }
 
 // GetExtMeterRefs returns the ExtMeterRef
@@ -153,7 +171,23 @@ func (site *Site) SetExtMeterRefs(ref []string) {
 	defer site.Unlock()
 
 	site.Meters.ExtMetersRef = ref
-	settings.SetString(keys.ExtMeters, strings.Join(filterConfigurable(ref), ","))
+	settings.SetString(keys.ExtMeters, strings.Join(filterConfigurableMeter(ref), ","))
+}
+
+// GetCurtailerRefs returns the curtailment device references
+func (site *Site) GetCurtailerRefs() []string {
+	site.RLock()
+	defer site.RUnlock()
+	return site.CurtailersRef
+}
+
+// SetCurtailerRefs sets the curtailment device references
+func (site *Site) SetCurtailerRefs(ref []string) {
+	site.Lock()
+	defer site.Unlock()
+
+	site.CurtailersRef = ref
+	settings.SetString(keys.Curtailers, strings.Join(filterConfigurableCurtailers(ref), ","))
 }
 
 // GetBatterySoc returns the current battery soc
@@ -395,6 +429,35 @@ func (site *Site) SetGridExportLimit(power float64) error {
 	return nil
 }
 
+// GetProfilePercentile returns the percentile of the historic energy profiles in %, nil = average
+func (site *Site) GetProfilePercentile() *float64 {
+	if v, err := settings.Float(keys.ProfilePercentile); err == nil {
+		return &v
+	}
+	return nil
+}
+
+// SetProfilePercentile sets the percentile of the historic energy profiles in %, nil = average
+func (site *Site) SetProfilePercentile(percentile *float64) error {
+	if percentile == nil {
+		if err := settings.Delete(keys.ProfilePercentile); err != nil {
+			return err
+		}
+	} else {
+		if *percentile < 0 || *percentile > 100 {
+			return fmt.Errorf("invalid profile percentile: %g", *percentile)
+		}
+		settings.SetFloat(keys.ProfilePercentile, *percentile)
+	}
+
+	site.publish(keys.ProfilePercentile, percentile)
+
+	// re-run the optimizer so the new profile takes effect immediately
+	go site.optimizerUpdateAsync(0)
+
+	return nil
+}
+
 // GetTariff returns the respective tariff if configured or nil
 func (site *Site) GetTariff(tariff api.TariffUsage) api.Tariff {
 	site.RLock()
@@ -445,12 +508,22 @@ func (site *Site) SetBatteryGridDischarge(val bool) error {
 	}
 
 	site.Lock()
-	defer site.Unlock()
-
-	if site.batteryGridDischarge != val {
+	changed := site.batteryGridDischarge != val
+	if changed {
 		site.batteryGridDischarge = val
 		settings.SetBool(keys.BatteryGridDischarge, val)
 		site.publish(keys.BatteryGridDischarge, val)
+	}
+	site.Unlock()
+
+	if changed {
+		// re-run the optimizer so the new discharge mode takes effect immediately
+		go site.optimizerUpdateAsync(0)
+
+		// drop the limit, it is meaningless without the opt-in
+		if !val {
+			return site.SetBatteryGridDischargeLimit(nil)
+		}
 	}
 
 	return nil
@@ -474,6 +547,9 @@ func (site *Site) SetSolarAdjusted(val bool) {
 		site.solarAdjusted = val
 		settings.SetBool(keys.SolarAdjusted, val)
 		site.publish(keys.SolarAdjusted, val)
+
+		// re-run the optimizer so the adjusted forecast takes effect immediately
+		go site.optimizerUpdateAsync(0)
 	}
 }
 
@@ -484,7 +560,7 @@ func (site *Site) GetBatteryGridChargeLimit() *float64 {
 }
 
 func (site *Site) SetBatteryGridChargeLimit(val *float64) error {
-	site.log.DEBUG.Println("set grid charge limit:", printPtr("%.1f", val))
+	site.log.DEBUG.Println("set grid charge limit:", printPtr("%.3f", val))
 
 	if !site.hasBatteryControl() {
 		return ErrBatteryControlNotAvailable
@@ -502,6 +578,45 @@ func (site *Site) SetBatteryGridChargeLimit(val *float64) error {
 		} else {
 			settings.SetFloat(keys.BatteryGridChargeLimit, *val)
 			site.publish(keys.BatteryGridChargeLimit, *val)
+		}
+
+		// re-run the optimizer so the new limit takes effect immediately
+		go site.optimizerUpdateAsync(0)
+	}
+
+	return nil
+}
+
+func (site *Site) GetBatteryGridDischargeLimit() *float64 {
+	site.RLock()
+	defer site.RUnlock()
+	return site.batteryGridDischargeLimit
+}
+
+func (site *Site) SetBatteryGridDischargeLimit(val *float64) error {
+	site.log.DEBUG.Println("set grid discharge limit:", printPtr("%.3f", val))
+
+	if !site.hasBatteryControl() {
+		return ErrBatteryControlNotAvailable
+	}
+
+	// a limit can only be set while the opt-in is on, so it can never outlive it
+	if val != nil && !site.GetBatteryGridDischarge() {
+		return ErrBatteryGridDischargeNotAvailable
+	}
+
+	site.Lock()
+	defer site.Unlock()
+
+	if !ptrValueEqual(site.batteryGridDischargeLimit, val) {
+		site.batteryGridDischargeLimit = val
+
+		if val == nil {
+			settings.SetString(keys.BatteryGridDischargeLimit, "")
+			site.publish(keys.BatteryGridDischargeLimit, nil)
+		} else {
+			settings.SetFloat(keys.BatteryGridDischargeLimit, *val)
+			site.publish(keys.BatteryGridDischargeLimit, *val)
 		}
 	}
 

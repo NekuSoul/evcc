@@ -1,8 +1,16 @@
-import { xAxisLabelStyle } from "../Forecast/echarts";
-import type { BatteryDetail } from "@/types/evcc";
+import { boundarySeries, hoverDot, xAxisLabelStyle } from "../Forecast/echarts";
+import type { DemandDetail } from "@/types/evcc";
+
+export type Titled = { title?: string; name?: string };
+
+// base load carries no title, loadpoint profiles are named after the loadpoint
+export function demandTitle(detail: DemandDetail, baseLoadLabel: string): string {
+  if (detail.type === "home") return baseLoadLabel;
+  return `${detail.title} (${detail.type})`;
+}
 
 // loadpoint part of a vehicle entry title: "Carport (blue e-Golf)" → "Carport"
-export function loadpointTitle(detail: BatteryDetail): string {
+export function loadpointTitle(detail: Titled): string {
   const title = detail.title || detail.name || "";
   return title.replace(/\s*\([^)]*\)$/, "");
 }
@@ -19,8 +27,15 @@ export function slotTimes(timestamp: string, dt: number[]): number[] {
   return res;
 }
 
-// category x axis over slot times, labels at full hours every 4h (6h on mobile)
-export function slotXAxis(times: number[]) {
+export function isMidnight(time?: number): boolean {
+  if (time === undefined) return false;
+  const d = new Date(time);
+  return d.getHours() === 0 && d.getMinutes() === 0;
+}
+
+// category x axis over slot times, labels at full hours every 4h (6h on mobile),
+// weekday shown at 00:00
+export function slotXAxis(times: number[], weekdayShort: (d: Date) => string) {
   const step = window.innerWidth < 576 ? 6 : 4;
   return {
     type: "category",
@@ -34,7 +49,8 @@ export function slotXAxis(times: number[]) {
       formatter: (value: string) => {
         const d = new Date(Number(value));
         if (d.getMinutes() !== 0 || d.getHours() % step !== 0) return "";
-        return String(d.getHours());
+        const label = String(d.getHours());
+        return d.getHours() === 0 ? `${label}\n${weekdayShort(d)}` : label;
       },
     },
   };
@@ -48,7 +64,19 @@ export function formatSlotRange(times: number[], dt: number[], index: number): s
   return `${f(start)} - ${f(end)}`;
 }
 
+// hover dot created on demand: a hidden symbol per slot makes the svg renderer re-insert all
+// of them on every hover frame. The temporary dot only drops when new data re-renders the chart.
+export function transientHoverDot(color: string) {
+  return { ...hoverDot(color), showSymbol: false };
+}
+
 // slot energy (Wh) to average power (kW)
 export function whToKW(wh: number, dtSeconds: number): number {
   return wh / (dtSeconds / 3600) / 1000;
+}
+
+// day boundary lines. A category split line would sit in the gap between bars
+// and show as a sliver; this draws them just inside the bar's left edge, behind the bars.
+export function dayBoundarySeries(times: number[]) {
+  return boundarySeries(times.flatMap((t, i) => (i > 0 && isMidnight(t) ? [i - 0.15] : [])));
 }

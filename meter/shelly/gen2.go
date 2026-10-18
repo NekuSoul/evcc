@@ -8,7 +8,8 @@ import (
 
 	"github.com/evcc-io/evcc/util"
 	"github.com/evcc-io/evcc/util/request"
-	"github.com/jpfielding/go-http-digest/pkg/digest"
+	"github.com/evcc-io/evcc/util/transport"
+	"github.com/samber/lo"
 )
 
 // Gen2API endpoint reference: https://shelly-api-docs.shelly.cloud/gen2/
@@ -33,9 +34,10 @@ type Gen2Config struct {
 }
 
 type Gen2SwitchStatus struct {
-	Output  bool
-	Apower  float64
-	Voltage float64
+	Output bool
+	Apower float64
+	// nil on switches without power metering (Plus 1, Pro 3)
+	Voltage *float64
 	Current float64
 	Aenergy struct {
 		Total float64
@@ -108,7 +110,7 @@ type gen2 struct {
 	emdata        func() (Gen2EMData, error)
 }
 
-func apiCall[T any](c *gen2, id int, method string) func() (T, error) {
+func (c *gen2) apiCall[T any](id int, method string) func() (T, error) {
 	return func() (T, error) {
 		var res T
 		if err := c.execCmd(id, method, &res); err != nil {
@@ -132,7 +134,7 @@ func newGen2(helper *request.Helper, uri, model string, channel int, user, passw
 	// Shelly gen 2 rfc7616 authentication
 	// https://shelly-api-docs.shelly.cloud/gen2/General/Authentication
 	if user != "" {
-		c.Client.Transport = digest.NewTransport(user, password, c.Client.Transport)
+		c.Client.Transport = transport.Digest(user, password, c.Client.Transport)
 	}
 
 	var res Gen2Methods
@@ -152,9 +154,9 @@ func newGen2(helper *request.Helper, uri, model string, channel int, user, passw
 	}
 
 	if c.hasMethod("PM1.GetStatus") {
-		c.switchstatus = util.ResettableCached(apiCall[Gen2SwitchStatus](c, channel, "PM1.GetStatus"), cache)
+		c.switchstatus = util.ResettableCached(c.apiCall[Gen2SwitchStatus](channel, "PM1.GetStatus"), cache)
 	} else {
-		c.switchstatus = util.ResettableCached(apiCall[Gen2SwitchStatus](c, c.switchchannel, "Switch.GetStatus"), cache)
+		c.switchstatus = util.ResettableCached(c.apiCall[Gen2SwitchStatus](c.switchchannel, "Switch.GetStatus"), cache)
 	}
 	// device-side "Reverse power measurement" setting (requires restart, hence static)
 	var cfgMethod string
@@ -177,10 +179,10 @@ func newGen2(helper *request.Helper, uri, model string, channel int, user, passw
 		c.reversed = cfg.Reverse
 	}
 
-	c.em1status = util.Cached(apiCall[Gen2EM1Status](c, channel, "EM1.GetStatus"), cache)
-	c.em1data = util.Cached(apiCall[Gen2EM1Data](c, channel, "EM1Data.GetStatus"), cache)
-	c.emstatus = util.Cached(apiCall[Gen2EMStatus](c, channel, "EM.GetStatus"), cache)
-	c.emdata = util.Cached(apiCall[Gen2EMData](c, channel, "EMData.GetStatus"), cache)
+	c.em1status = util.Cached(c.apiCall[Gen2EM1Status](channel, "EM1.GetStatus"), cache)
+	c.em1data = util.Cached(c.apiCall[Gen2EM1Data](channel, "EM1Data.GetStatus"), cache)
+	c.emstatus = util.Cached(c.apiCall[Gen2EMStatus](channel, "EM.GetStatus"), cache)
+	c.emdata = util.Cached(c.apiCall[Gen2EMData](channel, "EMData.GetStatus"), cache)
 
 	return c, nil
 }
@@ -332,7 +334,7 @@ func (c *gen2) Voltages() (float64, float64, float64, error) {
 
 	case c.hasSwitchEndpoint():
 		res, err := c.switchstatus.Get()
-		return res.Voltage, 0, 0, err
+		return lo.FromPtr(res.Voltage), 0, 0, err
 
 	default:
 		return 0, 0, 0, fmt.Errorf("unknown shelly model: %s", c.model)
@@ -391,6 +393,20 @@ func (c *gen2) HasReturnEnergy() bool {
 	case c.hasSwitchEndpoint():
 		res, err := c.switchstatus.Get()
 		return err == nil && res.Ret_Aenergy != nil
+	default:
+		return false
+	}
+}
+
+// HasPhases reports whether the device provides phase readings.
+// Plain switches (Plus 1, Pro 3) omit voltage entirely, so the (cached) status decides.
+func (c *gen2) HasPhases() bool {
+	switch {
+	case c.hasEM1Endpoint(), c.hasEMEndpoint():
+		return true
+	case c.hasSwitchEndpoint():
+		res, err := c.switchstatus.Get()
+		return err == nil && res.Voltage != nil
 	default:
 		return false
 	}

@@ -149,9 +149,16 @@ func (c *gen1) IsReversed() bool {
 	return false
 }
 
-// HasReturnEnergy reports whether the device measures energy in the return direction
+// HasReturnEnergy reports whether the device measures energy in the return direction.
+// Only the EM variants have a total_returned register, relay/plug meters don't.
 func (c *gen1) HasReturnEnergy() bool {
-	return true
+	res, err := c.status.Get()
+	return err == nil && c.channel >= len(res.Meters) && c.channel < len(res.EMeters)
+}
+
+// HasPhases reports whether the device provides phase readings. Gen1 exposes none.
+func (c *gen1) HasPhases() bool {
+	return false
 }
 
 // IsThreePhase reports whether the device is a three-phase energy meter.
