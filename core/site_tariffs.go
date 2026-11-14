@@ -68,7 +68,7 @@ func (site *Site) greenShare(powerFrom float64, powerTo float64) float64 {
 	greenPower := math.Max(0, state.pvPower)
 
 	// only add battery to greenPower when above chosen prioritySoc with a bit of leeway
-	if state.battery.Soc > state.prioritySoc-0.01 {
+	if state.battery.Soc > site.prioritySoc-0.01 {
 		greenPower += math.Max(0, state.battery.Power)
 	}
 
